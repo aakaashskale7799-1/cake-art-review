@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The Cake Art Review</title>
+<meta name="claude:search" content="A review helper for The Cake Art. Customers tap up to four words, edit the suggested review and post it on Google. It also has a printable QR poster.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#eef1f6;--ink:#1c2340;--field:#fff;--accent:#2f4fd0;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141829;--ink:#eef1f6;--field:#222842;--accent:#94a8ff;--on:#141829}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141829;--ink:#eef1f6;--field:#222842;--accent:#94a8ff;--on:#141829}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+main,section{max-width:26rem;margin:auto}main{padding:1.25rem}
+button,.btn{display:inline-block;margin:0 .4rem .5rem 0;padding:.65rem .9rem;font:inherit;border:1px solid var(--accent);border-radius:8px;background:var(--field);color:var(--ink);text-decoration:none}
+button[aria-pressed=true],.btn{background:var(--accent);color:var(--on)}
+textarea{box-sizing:border-box;width:100%;min-height:8rem;margin:.5rem 0;padding:.7rem;font:inherit;background:var(--field);color:var(--ink);border:1px solid var(--accent);border-radius:8px}
+#poster{background:#fff;color:#1c2340;text-align:center;padding:2rem 1rem;border:10px solid #2f4fd0;border-radius:20px}
+#qr{display:flex;justify-content:center;margin:1rem 0}
+[hidden]{display:none!important}
+@media print{.noprint{display:none}:root{--bg:#fff}#poster{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<main>
+<section id="write">
+<h1>The Cake Art</h1>
+<p>Tap up to 4 words that match your visit.</p>
+<div id="words"></div>
+<textarea id="text" aria-label="Your review" placeholder="Your review appears here. Change anything to make it yours."></textarea>
+<button id="again">Another version</button>
+<a class="btn" id="post" href="https://search.google.com/local/writereview?placeid=ChIJb8dCd82-wjsR9tJvaZdSTkM" target="_blank" rel="noopener">Copy and open Google</a>
+<p id="status" role="status"></p>
+</section>
+<section id="posterView" hidden>
+<div id="poster"><h1>The Cake Art</h1><div id="qr"></div><strong>Scan to review us on Google</strong></div>
+<p class="noprint"><a href="#write">Back to review</a></p>
+</section>
+<p class="noprint"><a class="btn" href="#poster">QR poster</a></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const W={
+"Tasty cake":["The cake tasted really good.","We enjoyed the taste of the cake."],
+"Fresh":["It was fresh and soft.","Everything felt freshly made."],
+"Nice design":["The design looked lovely.","I liked how the cake was decorated."],
+"Friendly staff":["The staff were friendly and helpful.","I was served with a smile."],
+"On time":["My order was ready on time.","There was no delay with my order."],
+"Good price":["The price was fair.","It was good value for money."],
+"Late":["My order was later than expected.","I had to wait longer than planned."],
+"Could be better":["Some things could be better.","There is room to improve."]};
+let picked=[],v=0;
+const make=()=>{$('text').value=picked.map(k=>W[k][v]).join(' ')};
+for(const k in W){
+  const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{
+    const i=picked.indexOf(k);
+    if(i>-1)picked.splice(i,1);else if(picked.length<4)picked.push(k);else{$('status').textContent='You can pick 4. Tap one again to remove it.';return}
+    b.setAttribute('aria-pressed',String(i<0));$('status').textContent='';make()};
+  $('words').append(b)}
+$('again').onclick=()=>{v=1-v;make()};
+$('post').onclick=()=>{
+  const fail=()=>{$('text').select();$('status').textContent='Copy the selected text, then paste it on Google.'};
+  try{navigator.clipboard.writeText($('text').value).then(()=>{$('status').textContent='Copied. Paste it on Google and choose your stars.'},fail)}catch(e){fail()}};
+try{new QRCode($('qr'),{text:location.href.split('#')[0],width:220,height:220})}catch(e){$('qr').textContent='QR code could not load. Reload the page.'}
+function route(){const p=location.hash==='#poster';$('posterView').hidden=!p;$('write').hidden=p}
+onhashchange=route;route();
+</script>
